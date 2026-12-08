@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>TRPGセッションから生まれた作品</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  *{box-sizing:border-box}
+  :root{
+    --bg:#eef0f3; --surface:#ffffff; --surface2:#e6e9ef; --ink:#171a26; --muted:#5b6172; --line:#d3d7e0;
+    --accent:#9e1b32; --accent-ink:#fff; --gold:#8a6d1b; --teal:#0f766e; --navy:#232946;
+    --chip:#eef0f6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#11131a; --surface:#1a1d28; --surface2:#232633; --ink:#eceef4; --muted:#a6abb9; --line:#333748; --accent:#e05a73; --accent-ink:#17101a; --gold:#d4b45a; --teal:#5ec8bc; --navy:#c9cdf5; --chip:#262a3a}
+  }
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.75;font-size:16px}
+  a{color:var(--accent);text-underline-offset:3px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+  /* Hero */
+  .hero{padding:44px 0 8px}
+  .hero-top{display:flex;gap:20px;align-items:flex-start}
+  .d20{flex:0 0 auto;width:64px;height:64px;margin-top:6px}
+  .hero h1{font-family:"Noto Serif JP",serif;font-weight:900;font-size:clamp(1.9rem,5.5vw,3.1rem);line-height:1.25;margin:0 0 14px;letter-spacing:.01em}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:1.08rem;max-width:44em;margin:0}
+  .lead strong{background:linear-gradient(transparent 62%, #f3d34a66 62%)}
+  @media (prefers-color-scheme: dark){.lead strong{background:linear-gradient(transparent 62%, #8a6d1b88 62%)}}
+  .meta-line{color:var(--muted);font-size:.85rem;margin-top:14px}
+  /* Answer box */
+  .answer{margin-top:26px;background:var(--navy);color:#f2f3fa;border-radius:16px;padding:22px 22px 18px}
+  @media (prefers-color-scheme: dark){.answer{background:#23263a}}
+  .answer h2{font-family:"Noto Serif JP",serif;font-size:1.15rem;margin:0 0 8px;color:#ffd166}
+  .answer p{margin:0 0 10px;font-size:.98rem}
+  .answer p:last-child{margin-bottom:0}
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-align:center}
+  .stat b{display:block;font-family:"Noto Serif JP",serif;font-size:1.7rem;line-height:1.1}
+  .stat span{font-size:.78rem;color:var(--muted)}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  /* Pathways */
+  .paths{margin-top:34px}
+  .paths h2,.sec-head h2{font-family:"Noto Serif JP",serif;font-weight:900;font-size:1.45rem;margin:0 0 6px}
+  .paths p.sub,.sec-head p{color:var(--muted);margin:0 0 16px;font-size:.95rem;max-width:46em}
+  .path-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:680px){.path-grid{grid-template-columns:1fr}}
+  .path{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .path:nth-child(2){border-top-color:var(--teal)} .path:nth-child(3){border-top-color:var(--gold)} .path:nth-child(4){border-top-color:var(--navy)}
+  .path .num{font-size:.75rem;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+  .path h3{margin:2px 0 6px;font-size:1.02rem}
+  .path p{margin:0;font-size:.9rem;color:var(--muted)}
+  .path p b{color:var(--ink)}
+  /* Filter bar */
+  .filterbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px;margin-top:30px;border-bottom:1px solid var(--line)}
+  .filterbar .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .fbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:.9rem;font-weight:700;cursor:pointer;min-height:40px}
+  .fbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .search{flex:1 1 180px}
+  .search input{width:100%;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.95rem;min-height:40px}
+  .count-note{font-size:.82rem;color:var(--muted);margin-top:8px}
+  /* Sections */
+  section.blk{margin-top:38px}
+  .sec-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+  .sec-head .tag{font-size:.75rem;font-weight:900;letter-spacing:.1em;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--muted)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+  @media(max-width:760px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column}
+  .card[hidden]{display:none}
+  .card h3{font-family:"Noto Serif JP",serif;font-size:1.18rem;line-height:1.4;margin:0 0 2px}
+  .card h3 .en{font-size:.82rem;color:var(--muted);font-family:"Noto Sans JP",sans-serif;font-weight:500;display:block;margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+  .chip{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--muted)}
+  .chip.hot{background:var(--accent);color:var(--accent-ink)}
+  .chip.teal{background:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){.chip.teal{color:#0b1512}}
+  .card dl{margin:0 0 8px;font-size:.9rem}
+  .card dt{font-weight:900;font-size:.78rem;color:var(--muted);margin-top:8px}
+  .card dd{margin:2px 0 0}
+  .card p{font-size:.92rem;margin:6px 0}
+  .card .src{margin-top:auto;padding-top:10px;font-size:.8rem;color:var(--muted);border-top:1px dashed var(--line)}
+  /* Cycle diagram */
+  .cycle{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+  .cycle h3{margin:0 0 10px;font-size:1rem}
+  .cycle-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .cycle-flow .node{background:var(--chip);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.88rem}
+  .cycle-flow .arr{color:var(--accent);font-weight:900}
+  .cycle p{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+  /* Modern list */
+  .modern{display:grid;gap:12px}
+  .mitem{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .mitem h3{margin:0 0 6px;font-size:1.05rem;font-family:"Noto Serif JP",serif}
+  .mitem p,.mitem li{font-size:.93rem}
+  .mitem ul{margin:6px 0;padding-left:1.2em}
+  .big-num{font-family:"Noto Serif JP",serif;font-size:1.5rem;color:var(--accent)}
+  /* Caveats */
+  .caveat{background:var(--surface2);border-radius:14px;padding:20px 22px}
+  .caveat h2{font-family:"Noto Serif JP",serif;margin:0 0 10px;font-size:1.25rem}
+  .caveat li{font-size:.93rem;margin-bottom:8px}
+  .caveat ul{padding-left:1.2em;margin:0}
+  /* Sources */
+  .sources{margin-top:38px}
+  .sources h2{font-family:"Noto Serif JP",serif;font-size:1.3rem;margin:0 0 4px}
+  .sources h3{font-size:.95rem;margin:18px 0 6px}
+  .sources ul{margin:0;padding-left:1.2em;font-size:.88rem}
+  .sources li{margin-bottom:4px;overflow-wrap:anywhere}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+  .noresult{display:none;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--muted)}
+  /* AI era chapter */
+  .chapter{margin-top:56px;border-top:3px solid var(--ink);padding-top:28px}
+  .chapter-kicker{font-size:.78rem;font-weight:900;letter-spacing:.14em;color:var(--accent)}
+  .chapter h2.title{font-family:"Noto Serif JP",serif;font-weight:900;font-size:clamp(1.6rem,4.5vw,2.3rem);line-height:1.35;margin:6px 0 10px}
+  .verdict{background:var(--surface);border:2px solid var(--ink);border-radius:16px;padding:20px 22px;margin-top:18px}
+  .verdict strong.mark{background:linear-gradient(transparent 60%,#f3d34a88 60%)}
+  @media(prefers-color-scheme:dark){.verdict strong.mark{background:linear-gradient(transparent 60%,#8a6d1baa 60%)}}
+  .elems{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  @media(max-width:640px){.elems{grid-template-columns:1fr}}
+  .elem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .elem b{display:block;font-size:.95rem}
+  .elem span{font-size:.88rem;color:var(--muted)}
+  .elem .no{display:inline-block;background:var(--ink);color:var(--bg);font-size:.72rem;font-weight:900;border-radius:999px;padding:2px 8px;margin-bottom:6px}
+  .legend{font-size:.85rem;color:var(--muted);margin-top:10px}
+  .matrix{display:grid;gap:10px;margin-top:14px}
+  .mrow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1.4fr .9fr auto;gap:12px;align-items:center}
+  @media(max-width:640px){.mrow{grid-template-columns:1fr}}
+  .mrow h3{margin:0;font-size:.98rem}
+  .mrow p{margin:2px 0 0;font-size:.82rem;color:var(--muted)}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .bdg{font-size:.78rem;font-weight:900;border:1px solid var(--line);border-radius:999px;padding:4px 8px;background:var(--chip);white-space:nowrap}
+  .bdg.ok{background:#0f766e;color:#fff;border-color:#0f766e}
+  .bdg.part{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+  .bdg.no{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+  .bdg.unk{background:var(--surface);color:var(--muted)}
+  @media(prefers-color-scheme:dark){.bdg.part{background:#3a2f0a;color:#fcd34d}.bdg.no{background:#3a1414;color:#fca5a5}}
+  .ai-cards{display:grid;gap:12px;margin-top:14px}
+  .acard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .acard h3{font-family:"Noto Serif JP",serif;margin:0 0 4px;font-size:1.08rem;line-height:1.45}
+  .acard h3 small{display:block;font-family:"Noto Sans JP",sans-serif;font-size:.8rem;color:var(--muted);font-weight:500;margin-top:2px}
+  .acard p,.acard li{font-size:.92rem}
+  .acard ul{margin:6px 0;padding-left:1.2em}
+  .acard .diff{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:.88rem;margin-top:10px}
+  .acard .src{font-size:.8rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px;overflow-wrap:anywhere}
+  .dist{display:grid;gap:10px;margin-top:12px}
+  .dist .ditem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .dist .ditem h4{margin:0 0 4px;font-size:.95rem}
+  .dist .ditem p{margin:0;font-size:.88rem;color:var(--muted)}
+  .jump{display:inline-block;margin-top:14px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <svg class="d20" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 93,28 93,72 50,96 7,72 7,28" fill="none" stroke="#9e1b32" stroke-width="4"/><polygon points="50,4 93,72 7,72" fill="none" stroke="#0f766e" stroke-width="3"/><text x="50" y="60" text-anchor="middle" font-size="26" font-weight="900" fill="currentColor">20</text></svg>
+      <div>
+        <h1>TRPGセッションから<br>生まれた<em>作品</em>たち</h1>
+        <p class="lead">卓で遊んだ一夜の冒険が、そのまま小説になり、ゲームになり、マンガになる——<strong>そういう事例は、日本にも海外にも、数多く実在します。</strong>誌上リプレイから生まれた『ロードス島戦記』、友人同士のホームキャンペーンから育った『Malazan』や『The Expanse』、ポッドキャストのプレイをそのまま描いたグラフィックノベルまで、確認できた事例を経路別に整理しました。</p>
+        <p class="meta-line">調査日：2026年12月8日 ／ 出典は各カードと末尾の出典一覧に明記。伝聞レベルのものは「未確認」として分離しています。</p>
+      </div>
+    </div>
+
+    <div class="answer">
+      <h2>結論 —「いるかどうか」への答え</h2>
+      <p>います。しかも一過性の同人活動だけでなく、<b>商業出版・公式ゲーム製品・TVドラマ化にまで育った例</b>が複数あります。日本の特徴は、セッション記録そのものが「リプレイ」という読み物としてまず商品化され、そこから小説が生まれる二段構造。海外では、商業出版を前提としない私的なホームキャンペーンが、数年〜十数年後に小説シリーズの土台になる形が目立ちます。</p>
+      <p>現代では配信アクチュアルプレイが新しい原点になっていて、プレイが公式設定書やグラフィックノベルへ直行する時代になっています。個人規模でも、カクヨムや同人誌で「セッションの小説化」は日常的に続いています。</p>
+    </div>
+
+    <div class="stats" aria-label="事例数の概要">
+      <div class="stat"><b>7</b><span>小説化の主要事例</span></div>
+      <div class="stat"><b>8</b><span>ゲーム製品化の事例</span></div>
+      <div class="stat"><b>4</b><span>マンガ／GNの事例</span></div>
+      <div class="stat"><b>41</b><span>カクヨム「TRPGリプレイ」タグ作品数（調査時点）</span></div>
+    </div>
+    <a class="jump" href="#ai-era">↓ 生成AI時代の調査（AIがGMのソロTRPG）へ</a>
+  </header>
+
+  <div class="paths">
+    <h2>作品化の4つの経路</h2>
+    <p class="sub">セッションから作品への道筋は、大きくこの4類型に整理できます。同じ作品が複数の経路をまたぐこともあります（例：『ロードス島戦記』は 1→3→4 と連鎖）。</p>
+    <div class="path-grid">
+      <div class="path"><div class="num">ROUTE 1 ・ 日本型</div><h3>誌上リプレイ → 小説</h3><p>雑誌に載ったリプレイ自体が人気化し、GM本人が小説化する。<b>『ロードス島戦記』『クリスタニア』</b>。日本では「リプレイ」という読み物形式が商業誌で成立していたことが土台。</p></div>
+      <div class="path"><div class="num">ROUTE 2 ・ 英米型</div><h3>ホームキャンペーン → 小説</h3><p>身内だけの私的キャンペーンの世界とキャラクターが、後年そのまま小説シリーズに。<b>『Malazan』『Dragonlance』『The Expanse』『Midkemia』『Wild Cards』</b>。</p></div>
+      <div class="path"><div class="num">ROUTE 3</div><h3>キャンペーン／配信 → ゲーム製品</h3><p>個人キャンペーンが公式設定として製品化（<b>『Forgotten Realms』</b>）、配信プレイが公式ソースブックに（<b>『Critical Role』『Acquisitions Incorporated』</b>）。小説→ビデオゲーム→小説の循環も。</p></div>
+      <div class="path"><div class="num">ROUTE 4</div><h3>アクチュアルプレイ → マンガ／GN</h3><p>2010年代後半に成立した新しい形。ポッドキャストのプレイ内容そのものを直接翻案する<b>『The Adventure Zone』</b>が代表例。</p></div>
+    </div>
+  </div>
+
+  <div class="filterbar" role="region" aria-label="事例の絞り込み">
+    <div class="row">
+      <button class="fbtn" data-filter="all" aria-pressed="true">すべて</button>
+      <button class="fbtn" data-filter="novel" aria-pressed="false">小説</button>
+      <button class="fbtn" data-filter="game" aria-pressed="false">ゲーム</button>
+      <button class="fbtn" data-filter="manga" aria-pressed="false">マンガ／GN</button>
+      <button class="fbtn" data-filter="jp" aria-pressed="false">日本発</button>
+      <button class="fbtn" data-filter="loop" aria-pressed="false">循環・回帰型</button>
+      <label class="search"><input type="search" id="q" placeholder="作品名・人名で検索（例：水野良、Mercer）" aria-label="作品名・人名で検索"></label>
+    </div>
+    <p class="count-note" id="countNote">全19件を表示中</p>
+  </div>
+
+  <p class="noresult" id="noResult">条件に合う事例がありません。絞り込みを変えてみてください。</p>
+
+  <!-- 小説 -->
+  <section class="blk" data-section>
+    <div class="sec-head"><h2>小説になったセッション</h2><span class="tag">NOVELS</span></div>
+    <p style="color:var(--muted);font-size:.95rem;max-width:46em">セッション記録の直接の小説化（日本型）と、キャンペーンで育った世界・キャラクターの小説化（英米型）の両方を含みます。</p>
+    <div class="cards">
+
+      <article class="card" data-cat="novel jp" data-search="ロードス島戦記 水野良 安田均 グループSNE コンプティーク 灰色の魔女 フォーセリア">
+        <h3>ロードス島戦記<span class="en">Record of Lodoss War（日本）</span></h3>
+        <div class="chips"><span class="chip hot">日本型の原型</span><span class="chip">誌上リプレイ</span><span class="chip">1986年〜</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>パソコン誌『コンプティーク』での『Dungeons &amp; Dragons』誌上リプレイ（1986年〜、第3部まで）</dd>
+          <dt>関わった人</dt><dd>グループSNE、安田均（原案）、水野良（DM／著者）、出渕裕（イラスト）</dd>
+          <dt>作品化の経緯</dt><dd>リプレイ連載が世界観・キャラクターの人気を集め、DMだった水野良が1988年に小説第1作『灰色の魔女』を刊行。シリーズ累計は2005年時点で1000万部超とされる。日本における「リプレイ→小説→メディアミックス」の原型。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「ロードス島戦記」</p>
+      </article>
+
+      <article class="card" data-cat="novel jp" data-search="クリスタニア 水野良 グループSNE フォーセリア シェアードワールド">
+        <h3>クリスタニア<span class="en">Crystania（日本）</span></h3>
+        <div class="chips"><span class="chip">誌上リプレイ</span><span class="chip">シェアード・ワールド</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>『ロードス島戦記』と同じフォーセリア世界を舞台にしたTRPGリプレイ</dd>
+          <dt>関わった人</dt><dd>水野良とグループSNE、後にクリスタニアチーム</dd>
+          <dt>作品化の経緯</dt><dd>ロードス同様、当初はTRPGリプレイとして発表され、水野良執筆の小説版を経て、グループSNE若手作家によるシェアード・ワールド小説として展開。TRPGシステム『クリスタニアRPG』、漫画・アニメ化もされた。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「クリスタニア」</p>
+      </article>
+
+      <article class="card" data-cat="novel" data-search="Dragonlance ドラゴンランス Hickman Weis TSR Raistlin 竜槍伝説">
+        <h3>Dragonlance<span class="en">ドラゴンランス（米国）</span></h3>
+        <div class="chips"><span class="chip">プレイテスト</span><span class="chip">1984年</span><span class="chip">小説190冊超の世界に</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>TSR社内スタッフによるD&amp;Dのプレイテスト・セッション</dd>
+          <dt>関わった人</dt><dd>Tracy &amp; Laura Hickman、Margaret Weis。Raistlin役はゲームデザイナー Terry Phillips</dd>
+          <dt>作品化の経緯</dt><dd>Hickman夫妻がTSR就職へ向かう車中で着想。TSRでWeisらと集まって実際にプレイし、その冒険がモジュールと小説双方の素材になった。1984年3月に第1モジュール『Dragons of Despair』、同年に小説『Dragons of Autumn Twilight』（邦題：竜槍伝説／ドラゴンランス戦記）刊行。以後190冊以上の小説が同世界で刊行された。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「Dragonlance」／Saturday Evening Post</p>
+      </article>
+
+      <article class="card" data-cat="novel" data-search="Malazan Erikson Esslemont GURPS Gardens of the Moon マラザン">
+        <h3>Malazan Book of the Fallen<span class="en">マラザン（カナダ）</span></h3>
+        <div class="chips"><span class="chip">1対1中心の長期卓</span><span class="chip">1982年頃〜</span><span class="chip">本編10巻</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>考古学専攻の友人同士による長期キャンペーン。1982年頃に改変AD&amp;Dで開始、1986年までにGURPSへ移行</dd>
+          <dt>関わった人</dt><dd>Steven Erikson、Ian Cameron Esslemont（共同創作者）</dd>
+          <dt>作品化の経緯</dt><dd>約10年プレイで育てた世界をまず映画脚本『Gardens of the Moon』として売り込んで失敗し、小説に転換。Eriksonの本編10巻（1999–2011）とEsslemontの並行シリーズが生まれた。キャラクター同士の会話だけのセッションもあったとされる。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「Malazan Book of the Fallen」</p>
+      </article>
+
+      <article class="card" data-cat="novel loop" data-search="Expanse Ty Franck Daniel Abraham James Corey Leviathan Wakes エクスパンス ミラー">
+        <h3>The Expanse<span class="en">エクスパンス（米国）</span></h3>
+        <div class="chips"><span class="chip teal">後に公式TRPG化＝原点回帰</span><span class="chip">全9巻＋TVドラマ</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>フォーラムでの play-by-post と対面卓。元はMMO企画の世界設定を d20 Modern で自家製TRPG化したもの</dd>
+          <dt>関わった人</dt><dd>Ty Franck（GM／世界設計）、Daniel Abraham（プレイヤー。PCは探偵ミラー）、両名の妻たちもプレイヤー</dd>
+          <dt>作品化の経緯</dt><dd>Franckが数年回したキャンペーンにプレイヤーとして参加したAbrahamが「小説にすべきだ」と提案。共同ペンネーム James S. A. Corey で『Leviathan Wakes』（2011）から全9巻＋TVドラマ化。後にGreen Roninから公式TRPG化された。</dd>
+        </dl>
+        <p class="src">出典：Polygon／Space.com インタビュー</p>
+      </article>
+
+      <article class="card" data-cat="novel loop" data-search="Riftwar Midkemia Feist Magician ミッドケミア Friday Nighters テケメル">
+        <h3>Riftwar Cycle／Midkemia<span class="en">リフトウォー／ミッドケミア（米国）</span></h3>
+        <div class="chips"><span class="chip teal">ビデオゲーム化も</span><span class="chip">1982年〜</span><span class="chip">全30冊級</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>カリフォルニア大学サンディエゴ校の学生グループによる自作RPGキャンペーン。木曜→金曜開催のため Thursday Nighters → Friday Nighters と呼ばれた</dd>
+          <dt>関わった人</dt><dd>Raymond E. Feist、Steve Abrams、Jon Everson ら。グループは後に Midkemia Press を設立</dd>
+          <dt>作品化の経緯</dt><dd>D&amp;Dの代替として作られた世界ミッドケミアで数年プレイし、Feistが1982年に小説『Magician』を刊行。キャンペーンで起きた「テケメル（Tékumel）からの侵攻」が小説側のケレワン／ツラニ帝国の源になったとFeist自身が認めている。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「The Riftwar Cycle」／Writers Write インタビュー</p>
+      </article>
+
+      <article class="card" data-cat="novel" data-search="Wild Cards George Martin Superworld ワイルドカード Snodgrass">
+        <h3>Wild Cards<span class="en">ワイルド・カード（米国）</span></h3>
+        <div class="chips"><span class="chip">ヒーローRPG</span><span class="chip">約2年のキャンペーン</span><span class="chip">30巻超</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>ヒーローRPG『Superworld』の約2年にわたるキャンペーン（ニューメキシコ州アルバカーキ）</dd>
+          <dt>関わった人</dt><dd>George R. R. Martin（GM）、Melinda M. Snodgrass、Walter Jon Williams、Victor Milán、John J. Miller らSF作家のプレイヤー群</dd>
+          <dt>作品化の経緯</dt><dd>膨大な時間を費やしたキャンペーンを作品化するため、参加作家が自分のPCを元に短編を書く共有世界アンソロジーとして企画。Martin＆Snodgrass編で1987年に第1巻刊行、30巻超の長期シリーズとなり、コミック化・RPG化もされた。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「Wild Cards」</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ゲーム -->
+  <section class="blk" data-section>
+    <div class="sec-head"><h2>ゲーム製品になったセッション</h2><span class="tag">GAMES</span></div>
+    <p style="color:var(--muted);font-size:.95rem;max-width:46em">TRPGシステムそのもの、公式キャンペーン設定、ビデオゲーム——形はさまざまですが、起点はどれも「誰かの卓」です。</p>
+    <div class="cards">
+
+      <article class="card" data-cat="game jp" data-search="ソード・ワールド Sword World 水野良 清松みゆき 安田均 フォーセリア アレクラスト">
+        <h3>ソード・ワールドRPG<span class="en">1989年・富士見書房（日本）</span></h3>
+        <div class="chips"><span class="chip hot">ロードスの世界が初出</span><span class="chip">TRPG製品</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>『ロードス島戦記』リプレイ——背景世界フォーセリアの初出はこのリプレイ連載</dd>
+          <dt>関わった人</dt><dd>総監修・安田均、ワールドデザイン・水野良、システムデザイン・清松みゆき</dd>
+          <dt>作品化の経緯</dt><dd>ロードスでTRPGに興味を持った層がそのまま遊べるよう、神話・歴史を共有する大陸アレクラストを主舞台に設計された。2.0（2008）、2.5（2018）へ継承されている。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「ソード・ワールドRPG」</p>
+      </article>
+
+      <article class="card" data-cat="game jp" data-search="セブン＝フォートレス 菊池たけし アルセイルの氷砦 RPGマガジン">
+        <h3>セブン＝フォートレス<span class="en">1996年（日本）</span></h3>
+        <div class="chips"><span class="chip">リプレイ→システム商品化</span><span class="chip">TRPG製品</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>『RPGマガジン』連載リプレイ『アルセイルの氷砦』</dd>
+          <dt>関わった人</dt><dd>菊池たけし（自作システムの作者／GM）</dd>
+          <dt>作品化の経緯</dt><dd>リプレイが人気を博し、そこで使われた自作オリジナルシステムが商品化された。以後も「リプレイで描かれたことをシステムや設定に反映させる」「リプレイは次版ルールのテストプレイ」という運用が貫かれ、プレイヤーの発案（魔法・アイテム等）が公式データ化された。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「セブン＝フォートレス」</p>
+      </article>
+
+      <article class="card" data-cat="game jp" data-search="ナイトウィザード 紅き月の巫女 菊池たけし E-LOGIN 矢薙直樹 小暮英麻">
+        <h3>ナイトウィザード<span class="en">逆向きの事例（日本）</span></h3>
+        <div class="chips"><span class="chip">リプレイが設計動機</span><span class="chip">TRPG製品</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>リプレイ連載『紅き月の巫女』（『E-LOGIN』2002–03）</dd>
+          <dt>関わった人</dt><dd>GM菊池たけし、プレイヤーに声優（矢薙直樹、小暮英麻ら）、ネットラジオと連動</dd>
+          <dt>作品化の経緯</dt><dd>厳密には「セッション→ゲーム」ではなく、文庫版あとがきによればゲーム自体が「『E-LOGIN』で連載されるリプレイに使える新しいゲーム」として開発された。日本ではリプレイ連載がゲーム製品の設計動機になる例として重要。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「紅き月の巫女（ナイトウィザード）」</p>
+      </article>
+
+      <article class="card" data-cat="game" data-search="Forgotten Realms Ed Greenwood Waterdeep Baldur Gate フォーゴトン・レルム">
+        <h3>Forgotten Realms<span class="en">1987年・TSR（米国）</span></h3>
+        <div class="chips"><span class="chip hot">個人キャンペーン→公式設定</span><span class="chip">ビデオゲーム多数</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>Ed Greenwood の個人キャンペーン（Waterdeep、Shadowdale の Knights of Myth Drannor）。元々はGreenwoodの少年期の物語世界で、1975年にD&amp;Dと出会い個人キャンペーンの舞台化</dd>
+          <dt>関わった人</dt><dd>Ed Greenwood、仲介した Jeff Grubb</dd>
+          <dt>作品化の経緯</dt><dd>1979年から『Dragon』誌に設定記事を連載。1986年にTSRが新設定を探し、1987年に『Forgotten Realms Campaign Set』として製品化。その後『Pool of Radiance』（1988）、『Eye of the Beholder』、『Neverwinter Nights』、『Baldur's Gate』シリーズ等、多数のビデオゲームの舞台になった。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「D&amp;D campaign settings」／Lantern Hall</p>
+      </article>
+
+      <article class="card" data-cat="game loop" data-search="Betrayal at Krondor Dynamix Sierra Feist Cutter Hallford クロンドール">
+        <h3>Betrayal at Krondor<span class="en">1993年・Dynamix／Sierra（米国）</span></h3>
+        <div class="chips"><span class="chip teal">循環の代表例</span><span class="chip">ビデオゲーム（CRPG）</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>Midkemiaキャンペーン → 小説（Riftwar）を経た世界</dd>
+          <dt>関わった人</dt><dd>Feistは原案監修に留まり、脚本・新規キャラクターは John Cutter と Neal Hallford が作成</dd>
+          <dt>作品化の経緯</dt><dd>小説化されたキャンペーン世界をDynamixがCRPG化。ゲームの内容が正史とされ、1998年にFeist自身がゲームを小説化した『Krondor: The Betrayal』を刊行した。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「Betrayal at Krondor」</p>
+      </article>
+
+      <article class="card" data-cat="game" data-search="Critical Role Wildemount Tal'Dorei Mercer Exandria クリティカル・ロール ワイルドマウント">
+        <h3>Explorer's Guide to Wildemount／Tal'Dorei<span class="en">2020年 WotC／2017年 Green Ronin</span></h3>
+        <div class="chips"><span class="chip hot">配信プレイ→公式設定書</span><span class="chip">D&amp;D公式本</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>配信アクチュアルプレイ『Critical Role』（2015年〜、元は出演声優陣のホームゲーム）</dd>
+          <dt>関わった人</dt><dd>DM Matthew Mercer（主著者）</dd>
+          <dt>作品化の経緯</dt><dd>Mercerが自宅キャンペーン用に作った世界エグザンドリアが、配信人気を受けてTRPG設定書として製品化。第1キャンペーンの舞台はGreen Ronin版『Tal'Dorei Campaign Setting』（2017）、後にWotC公式本として第2キャンペーンの舞台ワイルドマウントが刊行された。</dd>
+        </dl>
+        <p class="src">出典：Blizzard Watch「Critical Role sourcebooks」ガイド</p>
+      </article>
+
+      <article class="card" data-cat="game" data-search="Acquisitions Incorporated Penny Arcade Krahulik Holkins Kurtz PAX アクイジションズ">
+        <h3>Acquisitions Incorporated<span class="en">2019年・Wizards of the Coast</span></h3>
+        <div class="chips"><span class="chip">ポッドキャスト→公式本</span><span class="chip">D&amp;D公式ソースブック</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>Penny Arcade のアクチュアルプレイ・ポッドキャスト（2008年〜）とPAXでのライブプレイ</dd>
+          <dt>関わった人</dt><dd>ウェブコミック『Penny Arcade』の作者ら（Mike Krahulik、Jerry Holkins、Scott Kurtzら）</dd>
+          <dt>作品化の経緯</dt><dd>D&amp;D4版普及のために始めたポッドキャストプレイが長期シリーズ化。2019年にその世界観・キャラクター・「冒険者会社フランチャイズ」ルールを収録した公式D&amp;D5版ソースブックが刊行され、5版で初めて外部IPが公式カノン入りしたと報じられた。</dd>
+        </dl>
+        <p class="src">出典：SYFY／Wikipedia「Acquisitions Incorporated」</p>
+      </article>
+
+      <article class="card" data-cat="game loop" data-search="Expanse Roleplaying Game Green Ronin Kickstarter エクスパンス RPG">
+        <h3>The Expanse Roleplaying Game<span class="en">2018年・Green Ronin</span></h3>
+        <div class="chips"><span class="chip teal">原点への回帰</span><span class="chip">TRPG製品</span></div>
+        <dl>
+          <dt>元のセッション</dt><dd>Ty Franck の自家製TRPGキャンペーン（小説『The Expanse』の原点）</dd>
+          <dt>関わった人</dt><dd>Green Ronin Publishing</dd>
+          <dt>作品化の経緯</dt><dd>小説・TV化の後に原点のTRPGへ戻る形で公式製品化。Kickstarterで目標3万ドルに対し27万ドル超を集めた（Polygon報道）。</dd>
+        </dl>
+        <p class="src">出典：Polygon</p>
+      </article>
+
+    </div>
+
+    <div class="cycle">
+      <h3>循環の見取り図 — Midkemia／Krondor の場合</h3>
+      <div class="cycle-flow"><span class="node">学生グループの自作RPGキャンペーン</span><span class="arr">→</span><span class="node">小説『Magician』（1982）</span><span class="arr">→</span><span class="node">ビデオゲーム『Betrayal at Krondor』（1993）</span><span class="arr">→</span><span class="node">ゲームの小説化『Krondor: The Betrayal』（1998）</span></div>
+      <p>「キャンペーン→小説→ビデオゲーム→小説」という循環の代表例。セッション由来の世界は、一度作品になると別の媒体の原作にもなり続けます。『The Expanse』も「自家製TRPG→小説→TV→公式TRPG」と同じ円環を描いています。</p>
+    </div>
+  </section>
+
+  <!-- マンガ -->
+  <section class="blk" data-section>
+    <div class="sec-head"><h2>マンガ／グラフィックノベルになったプレイ</h2><span class="tag">COMICS</span></div>
+    <p style="color:var(--muted);font-size:.95rem;max-width:46em">ここは濃淡の区別が大切です。「プレイ内容そのものの翻案」と「小説経由のコミカライズ」「プレイ体験が源泉」は分けて記します。</p>
+    <div class="cards">
+
+      <article class="card" data-cat="manga" data-search="Adventure Zone McElroy Carey Pietsch Gerblins アドベンチャー・ゾーン">
+        <h3>The Adventure Zone: Here There Be Gerblins<span class="en">First Second、2018年〜シリーズ（米国）</span></h3>
+        <div class="chips"><span class="chip hot">プレイそのものの直接翻案</span><span class="chip">グラフィックノベル</span></div>
+        <dl>
+          <dt>元のプレイ</dt><dd>D&amp;Dアクチュアルプレイ・ポッドキャスト『The Adventure Zone』第1キャンペーン “Balance” の第1アーク</dd>
+          <dt>関わった人</dt><dd>McElroy一家（GM Griffin、プレイヤー Justin／Travis／父 Clint）、作画 Carey Pietsch</dd>
+          <dt>作品化の経緯</dt><dd>ポッドキャストの台詞や展開を凝縮・再構成してGN化し、全アーク分が順次刊行された、最も明確な直接翻案の事例。Pietschは元々番組のファンアート作者で、ファンジン活動を経て公式作画に起用された。</dd>
+        </dl>
+        <p class="src">出典：Nerdist</p>
+      </article>
+
+      <article class="card" data-cat="manga" data-search="Critical Role Vox Machina Origins Mighty Nein Mercer Colville Houser Dark Horse">
+        <h3>Critical Role: Vox Machina Origins<span class="en">Dark Horse、2017年〜（米国）</span></h3>
+        <div class="chips"><span class="chip">配信前のホームゲームが原点</span><span class="chip">公式コミック</span></div>
+        <dl>
+          <dt>元のプレイ</dt><dd>配信アクチュアルプレイ『Critical Role』——ただし対象は配信開始前のホームゲーム時代</dd>
+          <dt>関わった人</dt><dd>原案 Matthew Mercer、脚本 Matthew Colville（第1巻）／Jody Houser、作画 Olivia Samson ら</dd>
+          <dt>作品化の経緯</dt><dd>注意：これは配信されたセッションの翻案ではなく、配信開始前にあたる時期の前日譚を描く公式コミック。つまり「配信では見られなかったキャンペーン初期」を補完する形。キャラクターと世界の出自が実際のプレイである点でここに含めた。第2キャンペーンの各PCの過去を描く Mighty Nein Origins シリーズも続刊。</dd>
+        </dl>
+        <p class="src">出典：Comic Book Treasury</p>
+      </article>
+
+      <article class="card" data-cat="manga jp" data-search="ロードス島戦記 灰色の魔女 越智善彦 たくま朋正 山田章博 ファリスの聖女 漫画">
+        <h3>ロードス島戦記『灰色の魔女』（漫画版）<span class="en">日本</span></h3>
+        <div class="chips"><span class="chip">二段階のコミカライズ</span><span class="chip">リプレイ→小説→漫画</span></div>
+        <dl>
+          <dt>元のプレイ</dt><dd>コンプティークのリプレイ → 小説、という経路の先</dd>
+          <dt>関わった人</dt><dd>作画：越智善彦（1994年版）、たくま朋正（2014年版）ほか。原作：水野良</dd>
+          <dt>作品化の経緯</dt><dd>リプレイの直接の漫画化ではなく、小説版を経た二段階のコミカライズ。同じ原点から『ファリスの聖女』（山田章博）など複数の漫画シリーズが生まれた。経路の区別が必要な事例。</dd>
+        </dl>
+        <p class="src">出典：Wikipedia「ロードス島戦記」</p>
+      </article>
+
+      <article class="card" data-cat="manga loop" data-search="Iron Empires Christopher Moeller Traveller Burning Empires アイアン・エンパイア">
+        <h3>Iron Empires<span class="en">Dark Horse、1994年〜（米国）</span></h3>
+        <div class="chips"><span class="chip teal">後にTRPG化（逆方向も）</span><span class="chip">プレイ体験が源泉</span></div>
+        <dl>
+          <dt>元のプレイ</dt><dd>SF RPG『Traveller』のプレイ体験</dd>
+          <dt>関わった人</dt><dd>Christopher Moeller（作画・脚本）</dd>
+          <dt>作品化の経緯</dt><dd>作者本人が公式サイトで「本作は大学時代に Traveller を遊んだ経験から生まれた」と明言。ただし特定セッションの翻案ではなく、プレイ体験が世界観の源泉になったタイプ。その世界は後にTRPG『Burning Empires』（2006、Luke Crane）としてゲーム化され、逆方向の流れも生んだ。</dd>
+        </dl>
+        <p class="src">出典：Moeller本人サイト／Wikipedia「Iron Empires」</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 現代・個人 -->
+  <section class="blk">
+    <div class="sec-head"><h2>いまも続く、個人規模の作品化</h2><span class="tag">TODAY</span></div>
+    <p style="color:var(--muted);font-size:.95rem;max-width:46em">商業化以前の段階では、「セッション記録を読み物化する」営みが個人レベルで常態化していることが、投稿サイトの実データから確認できます（以下は2026年12月8日の検索時点のスナップショットで、作品数・更新状況は変動します）。</p>
+    <div class="modern">
+      <div class="mitem">
+        <h3>カクヨム —「TRPGリプレイ」タグ</h3>
+        <p><span class="big-num">41作品</span> が調査時点でタグに登録。具体例：</p>
+        <ul>
+          <li>紅詩句『SW2.5 リレーキャンペーン リプレイ「捨て子同盟」』——GM持ち回りの身内セッションのログを「極力読み物になるよう整理」したものと明記。全18話・約49万文字で完結（2023年更新）。</li>
+          <li>赤い月の魔王『ソードワールド2.0リプレイ「新米冒険者の輪舞」』——概要欄に「TRPG『ソードワールド2.0』で行われたセッションを元に小説化した物です」と明記。</li>
+          <li>Fafs F. Sashimi の作品——「2021年2月に…クトゥルフTRPG第六版セッションのログを小説化したもの」と明記。システムはソード・ワールド系とクトゥルフ系が中心。</li>
+        </ul>
+      </div>
+      <div class="mitem">
+        <h3>note — AI整形という新しい形（2025年12月）</h3>
+        <p>ニンジャスレイヤーTRPG2版のVTuber参加セッション配信について、アーカイブの自動生成字幕をChatGPTに投入して「リプレイ小説風のまとめ」を連載する試みが確認できます（ハッシュタグ「njrpg2リプレイ」）。AIによる整形を前提にした、個人リプレイ小説化の最新形態です。</p>
+      </div>
+      <div class="mitem">
+        <h3>同人誌 — コミケ等でのリプレイ本</h3>
+        <p>とらのあな等でリプレイ小説の同人誌が継続的に頒布されています（例：『のびのびTRPG -スチームパンク- リプレイ1』、コミックマーケット97／2019年頒布）。noteの同人制作記によれば、TRPG同人誌は「実際のセッションを物語形式にしたリプレイ本」か「シナリオ集」が一般的とされ、コミケ頒布を目標に複数人で合同誌を作る動きもあります。</p>
+      </div>
+      <div class="mitem">
+        <h3>境界事例 —『狂気山脈』（まだら牛）</h3>
+        <p>厳密には「特定セッションの作品化」ではなく、個人クリエイター作のクトゥルフ神話TRPGシナリオ『狂気山脈 〜邪神の山嶺〜』が原点です。ただしその普及は、作者自身や多数の配信者・VTuber・実況者による<b>セッション動画配信</b>が牽引しました。その後マーダーミステリー化、舞台化を経て、アニメ映画『狂気山脈 ネイキッド・ピーク』企画へ発展し、クラウドファンディングでは<strong>目標800万円に対し1億1930万円（支援者1万1862人）</strong>を集めました。「個人のTRPGコンテンツがセッション配信の拡散によって大型作品化する」現代型の経路として特筆できます。</p>
+        <p style="color:var(--muted);font-size:.85rem">出典：GIGAZINE／コミックナタリー／KAI-YOU</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 生成AI時代 -->
+  <section class="chapter" id="ai-era">
+    <p class="chapter-kicker">第2部 ・ 生成AI時代の実践</p>
+    <h2 class="title">AIをGMにしたソロTRPGを<br>日常的に遊び、作品にする——<br>その実践はあるか</h2>
+    <p style="max-width:46em">第1部の系譜の「生成AI時代版」として、次の4要素をすべて備えた実践を、日本国内と海外の双方で探しました。単なるTRPG風のAI小説、AIによるシナリオ生成だけの事例、人間同士のセッションログのAI整形は対象外として区別しています。判定は、実践者本人の発言や公開作品など一次情報を重視し、確認できないことは推測で補っていません（調査日：2026年12月8日）。</p>
+
+    <div class="verdict">
+      <h3 style="margin:0 0 8px;font-family:'Noto Serif JP',serif">結論 — 4要素すべてを確認できる事例は、今回の範囲では見つからなかった</h3>
+      <p style="margin:0 0 8px"><strong class="mark">要素1（AI GMで実際に遊ぶ）と要素4（再構成して公開する）は、日・海外ともに単独では多数実在します。</strong>ボトルネックは要素2と要素3です。「最初から作品化を目的とせず、日常的に遊んでいた」ことと、「複数のセッションから魅力的な体験を選んだ」ことを本人が明言した一次情報は、ほぼ得られませんでした。むしろ逆の証言——最初から「小説化してみよう」「動画化の仕組みを実験しよう」と企画として始めた事例や、「駄作もそのまま出した」と選抜をしていない証言——が目立ちます。</p>
+      <p style="margin:0">最も近いのは日本の<strong>空手家パパ（Novelwritten／BUTLER TEST）</strong>で、要素2について今回唯一級の強い本人証言があります。ただし要素3は本人の証言とむしろ逆で、完全一致とは言えません。海外で最も近いのは <strong>Shadows &amp; Dragons</strong> の「Stories」動画ですが、そのセッションが日常的に遊ばれた多数の中から選ばれたものかは確認できませんでした。</p>
+    </div>
+
+    <h3 style="font-family:'Noto Serif JP',serif;margin:26px 0 4px">判定に使った4要素</h3>
+    <div class="elems">
+      <div class="elem"><span class="no">要素 1</span><b>AIをGMとして、実際にソロTRPGを楽しむ</b><span>AI生成の「リプレイ風小説」ではなく、実際にプレイしたことが本人の言葉で確認できること。</span></div>
+      <div class="elem"><span class="no">要素 2</span><b>最初から作品化を目的とせず、日常的・継続的に行う</b><span>企画先行ではなく、遊ぶこと自体が動機で、継続していること。</span></div>
+      <div class="elem"><span class="no">要素 3</span><b>複数のセッションから、魅力的な体験を選ぶ</b><span>遊んだ中から「選ぶ」工程が存在すること。全出し・単発は含みません。</span></div>
+      <div class="elem"><span class="no">要素 4</span><b>AIとの共創で独立した小説・マンガ・ゲーム・動画などに再構成し、公開する</b><span>ログの丸出しではなく、再構成された独立作品として公開されていること。</span></div>
+    </div>
+    <p class="legend">判定記号：○＝一次情報で確認　△＝部分的に確認／形が違う　×＝一次情報上むしろ逆　？＝確認できなかった</p>
+
+    <h3 style="font-family:'Noto Serif JP',serif;margin:26px 0 4px">一致度マトリクス（10事例）</h3>
+    <p style="color:var(--muted);font-size:.9rem;margin:0">数字は要素1〜4に対応します。</p>
+    <div class="matrix" aria-label="AI GM事例の一致度">
+      <div class="mrow"><div><h3>空手家パパ／Novelwritten</h3><p>日本 ・ 自作アプリ＋ChatGPT GM、noteでリプレイ小説化</p></div><span>最も近い（3要素を本人の言葉で確認）</span><div class="badges"><span class="bdg ok">1 ○</span><span class="bdg ok">2 ○</span><span class="bdg no">3 ×</span><span class="bdg ok">4 ○</span></div></div>
+      <div class="mrow"><div><h3>@nikumoto（カクヨム3作）</h3><p>日本 ・ ChatGPT GMリプレイ、計約380万文字規模</p></div><span>規模は最大級。要2・3の本人発言なし</span><div class="badges"><span class="bdg ok">1 ○</span><span class="bdg unk">2 ？</span><span class="bdg unk">3 ？</span><span class="bdg ok">4 ○</span></div></div>
+      <div class="mrow"><div><h3>アルフレッド／ネットハウンド</h3><p>日本 ・ セッション内でAIに小説化させる形式</p></div><span>「お約束の小説化」が恒例手順</span><div class="badges"><span class="bdg ok">1 ○</span><span class="bdg part">2 △</span><span class="bdg unk">3 ？</span><span class="bdg part">4 △</span></div></div>
+      <div class="mrow"><div><h3>AIGM／AI TRPG GMプロジェクト</h3><p>日本 ・ 同一PC「猫子さん」のオムニバス「蒐集録」</p></div><span>「集める」外形は要3に近いが過程説明が薄い</span><div class="badges"><span class="bdg part">1 △</span><span class="bdg unk">2 ？</span><span class="bdg part">3 △</span><span class="bdg ok">4 ○</span></div></div>
+      <div class="mrow"><div><h3>濱多ナイ／AI同士でクトゥルフ</h3><p>日本 ・ KPもPLもChatGPT、人間は中継のみ</p></div><span>人間がソロで楽しむ実践ではない</span><div class="badges"><span class="bdg part">1 △</span><span class="bdg no">2 ×</span><span class="bdg unk">3 ？</span><span class="bdg ok">4 ○</span></div></div>
+      <div class="mrow"><div><h3>PROJECT INFINITE SESSION</h3><p>日本 ・ AI KP×AI PLをリプレイ動画に再構成</p></div><span>最初から動画化実験が目的</span><div class="badges"><span class="bdg part">1 △</span><span class="bdg no">2 ×</span><span class="bdg no">3 ×</span><span class="bdg ok">4 ○</span></div></div>
+      <div class="mrow"><div><h3>PICO LAB（2023年）</h3><p>日本 ・ GM→編集者→小説家をChatGPTに演じさせる</p></div><span>初期の典型例。最初から小説化が目的</span><div class="badges"><span class="bdg ok">1 ○</span><span class="bdg no">2 ×</span><span class="bdg no">3 ×</span><span class="bdg ok">4 ○</span></div></div>
+      <div class="mrow"><div><h3>Shadows &amp; Dragons</h3><p>海外 ・ ブラウザ型ソロTRPG＋「Stories」動画</p></div><span>海外で最も近い。選抜の母数は不明</span><div class="badges"><span class="bdg ok">1 ○</span><span class="bdg part">2 △</span><span class="bdg part">3 △</span><span class="bdg ok">4 ○</span></div></div>
+      <div class="mrow"><div><h3>Coté／AI DnD</h3><p>海外 ・ ChatGPT GMで数か月プレイ</p></div><span>「楽しみで遊ぶ」は満たすが公開物は再生・解説</span><div class="badges"><span class="bdg ok">1 ○</span><span class="bdg ok">2 ○</span><span class="bdg no">3 ×</span><span class="bdg part">4 △</span></div></div>
+      <div class="mrow"><div><h3>Power Score／The A.I. Campaign</h3><p>海外 ・ 1〜20レベル実験としてブログ連載</p></div><span>実験として開始。選抜・独立作品化はなし</span><div class="badges"><span class="bdg ok">1 ○</span><span class="bdg part">2 △</span><span class="bdg no">3 ×</span><span class="bdg part">4 △</span></div></div>
+    </div>
+
+    <h3 style="font-family:'Noto Serif JP',serif;margin:30px 0 4px">日本国内の事例 — 詳しく</h3>
+    <div class="ai-cards">
+      <article class="acard">
+        <h3>空手家パパ「Novelwritten（ノベライティン）／BUTLER TEST」<small>要2で最も完全一致に近い</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg ok">1 ○</span><span class="bdg ok">2 ○</span><span class="bdg no">3 ×</span><span class="bdg ok">4 ○</span></div>
+        <ul>
+          <li><b>遊び方（要1 ○）：</b>自作アプリでキャラ／ダイスを管理し、「GM役にはChatGPTなどの外部AIを使います」「AIゲームマスターとのチャットで物語が進んでいきます」。判定はアプリに戻って2D6を振り、結果をChatGPTに貼る方式で、過程が画面付きで説明されている。</li>
+          <li><b>動機（要2 ○、今回最強の証言）：</b>「<b>もともとは、自分自身が無限に遊びたかっただけですからね</b>」「目指してるのは無限遊戯です！！」「好きなキャラクターを作って、好きなシナリオを作って、何度でもやるたびに違う冒険する」「遊ぶ！ また遊ぶ！」——作品化ありきではなく、繰り返し遊ぶこと自体が動機だと本人が明言。</li>
+          <li><b>作品化（要4 ○）：</b>ゲーム終了後、ChatGPTの画面で「<b>『小説にして！』って言うだけ</b>」で小説化し、noteに投稿。本人は「私は、小説を書いているというより……<b>ゲームで遊んだ記録を、小説にしてもらっている。つまり、リプレイですね</b>」と方法を明言。</li>
+        </ul>
+        <p class="diff"><b>相違点：</b>3要素（1・2・4）を本人の言葉で確認できる唯一級の事例。ただし「※私のロールプレイを小説にした記事😰<b>駄作もそのまま出したよ</b>」とあり、出来で選んでいない（要3 ×）。作品も「独立した小説への再構成」というよりリプレイ小説の色彩が強く、リプレイ集（第0話〜第14話＋エピローグ）が複数セッションからの選抜か単一プレイの連載かは確認できなかった。</p>
+        <p class="src">一次情報：note「読書するように、物語を遊ぶ。ノベライティンという冒険」（2026年11月8日）／「空手家パパの小説と秘密のアプリ」（2026年9月20日）— note.com/gentle_curlew322</p>
+      </article>
+
+      <article class="acard">
+        <h3>@nikumoto（カクヨム）— ChatGPT GMリプレイ小説群<small>規模最大級。要2・3は本人の発言が確認できなかった</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg ok">1 ○</span><span class="bdg unk">2 ？</span><span class="bdg unk">3 ？</span><span class="bdg ok">4 ○</span></div>
+        <p>代表作『悪役令嬢は冒険者になりました』の概要に本人が「<b>ChatGPTをGMとして実際にプレイしたオリジナルTRPGのセッションログを、読み物向けに編集したリプレイ作品です。プレイヤーによる選択・台詞・ダイス結果と、ChatGPTによるGM描写・NPC描写を含みます</b>」と明記。完結済・全17話・<b>1,721,570文字</b>、2026年9月12日更新（2026年12月8日に作品ページをライブ確認）。</p>
+        <p>同一作者に同形式が他に2作：『亜人種たちの冒険』（連載中22話・1,724,111文字、2026年10月11日更新）、『深淵教団と終焉の福音』（連載中10話・403,095文字（調査時点）、2026年10月29日更新）。ユーザーページの登録日は2026年8月11日で『悪役令嬢』第1話の公開日と同日。約2か月で3作・計約380万文字というペースからは「遊びながら逐次作品化していく」運用がうかがえますが、これは状況証拠であり本人の証言ではありません。</p>
+        <p class="diff"><b>相違点：</b>要1・4は明記により満たす。ただし各作品はそれぞれ1キャンペーンの編集で、「多数の日常セッションの中から1つの魅力的な体験を選び、独立作品に再構成した」という要3の構図は確認できない。要2・3を語る一次情報には当たらなかった。</p>
+        <p class="src">一次情報：カクヨム『悪役令嬢は冒険者になりました』／ユーザーページ kakuyomu.jp/users/nikumoto（verified live）</p>
+      </article>
+
+      <article class="acard">
+        <h3>アルフレッド「サイバーパンク ネットハウンド」他<small>セッションの末尾でAI自身に小説化させる形式</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg ok">1 ○</span><span class="bdg part">2 △</span><span class="bdg unk">3 ？</span><span class="bdg part">4 △</span></div>
+        <p>「AIをマスターとした簡易TRPGシステムです…AIにさせてしまおうという仕組みです」「※AIマスタリングによる、リプレイとなります。下記よりAIの自動出力とプレイヤーの選択で進行した結果となります」と明記し、プロンプト（システム）自体も公開。リプレイ本文の中に、プレイヤーが「<b>ここまでをお約束の小説にして</b>」と指示し、ChatGPTが小説『観測者たちの階層』としてまとめ直す過程自体が収録され、扉絵の画像生成まで行われています。</p>
+        <p>AIの記憶限界については「AIのマスターがプレイヤーの呼び名を間違え始めてる辺りからセッションの記憶力の限界を示しています。補正しようかとも思いましたが『現在のAIはまだ完璧ではない』という警句も込めてそのままにしてます」と、失敗を残す方針を明言。</p>
+        <p class="diff"><b>相違点：</b>「再構成」はセッション内の恒例手順（お約束）として組み込まれており、独立した別作品として切り出されたかは確認できなかった。自称「異世界転生出来ないならAIで遊んでしまえ！企画」として複数編が継続していることは確認できるが、日常的頻度や当初の目的についての本人証言は確認できなかった（要2 △、要3 ？）。</p>
+        <p class="src">一次情報：note「サイバーパンク ネットハウンド(クラウズ編)『観測者たちの階層』」（2025年7月4日）／はてなブログ版／TALES作品集 — note.com/game_system_alex</p>
+      </article>
+
+      <article class="acard">
+        <h3>AIGM「AI TRPG GM プロジェクト」<small>複数セッションの「蒐集録」形式</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg part">1 △</span><span class="bdg unk">2 ？</span><span class="bdg part">3 △</span><span class="bdg ok">4 ○</span></div>
+        <p>カクヨム『AI TRPG GM プロジェクト PC猫子さんの蒐集録【短編・オムニバス形式】』（完結済42話・85,647文字（調査時点）、2026年10月8日更新）ほか、同一PC「猫子さん」で多数の短編が量産されています。なお、公開前の再確認（2026年12月8日）では、この作品ページは『機械仕掛けのジョン・タイターは、黒い雪降る未来の夢を見るか』へ改題・再編され、完結済・全3話・4,441文字（2026年11月12日更新）となっていました（概要欄には「猫子さんの怪異蒐集録」への言及が残っています）。「異界シナリオを引き寄せる少女――猫子さんの怪異蒐集録」「スクラップノートに綴られるストーリー集」という、複数のセッション／シナリオを集めて1冊に編む構図は、日本事例の中で要3の「集める」側面に最も近い外形です。</p>
+        <p class="diff"><b>相違点：</b>作品概要は世界観の紹介が中心で、実際にどう遊んだか（誰がプレイヤーか、AIにどうGMをさせたか、日常的に遊んでいたか）の具体的な過程説明は、確認した概要からは読み取れなかった。プロジェクト名以上の一次情報が得られていないため、過大評価はできません（要1 △、要2 ？）。</p>
+        <p class="src">一次情報：カクヨム『AI TRPG GM プロジェクト PC猫子さんの蒐集録』／『機械仕掛けのジョン・タイターは、黒い雪降る未来の夢を見るか』</p>
+      </article>
+
+      <article class="acard">
+        <h3>濱多ナイ（綴木灯）「AI同士でクトゥルフ神話TRPGを遊ばせてみた。」<small>プレイヤーもAIという変種</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg part">1 △</span><span class="bdg unk">2 ？</span><span class="bdg unk">3 ？</span><span class="bdg ok">4 ○</span></div>
+        <p>本人の条件設定：「人間は言葉を運ぶだけ。<b>KPはChatGPT。PLも、別のChatGPT</b>（綴木灯）。人間がすることは、二つのチャットの発言をそのまま中継するだけ。シナリオの真相をPLへ教えず、探索者の判断にも介入しない」。カクヨムで連載中8話・105,172文字（2026年11月6日更新）。収録内容として「PL視点リプレイ小説／KP視点リプレイ／実際のAI同士のセッションログ／プレイ後の感想戦」を明記し、「成功した部分も、うまくいかなかった部分も、そのまま残したプレイ記録です」としています。</p>
+        <p class="diff"><b>相違点：</b>「AIがGM」は満たすが、<b>人間がソロプレイヤーとして楽しむ実践ではない</b>（人間は中継者／実験者）。「第一卓『空室の呼び鈴』」とあるため複数卓の継続意図はうかがえるが、要2・3の証言は確認できなかった。</p>
+        <p class="src">一次情報：カクヨム『AI同士でクトゥルフ神話TRPGを遊ばせてみた。』</p>
+      </article>
+
+      <article class="acard">
+        <h3>PROJECT INFINITE SESSION（YouTube）<small>AI KP×AI PLの記録をリプレイ動画に再構成</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg part">1 △</span><span class="bdg no">2 ×</span><span class="bdg no">3 ×</span><span class="bdg ok">4 ○</span></div>
+        <p>「AI KPとAI PLによる新クトゥルフ神話TRPGセッションの記録をもとに、字幕・模式図・音声で再構成したリプレイ動画です」「ココフォリア上で行った実際の発言・判定・展開記録をベースに、YMM4を用いて編集・再構成したリプレイです」と概要欄に明記。再構成の手続き（字幕・音声・図解を付けて独立した動画作品にする）としては、今回の事例中で最も丁寧に言語化されています。</p>
+        <p class="diff"><b>相違点：</b>企画概要自体が「<b>AIとTRPGを遊び、そのプレイ記録をリプレイ動画へと昇華させる仕組みを模索・実験しているプロジェクト</b>」であり、最初から作品化が目的（要2 ×）。プレイヤーもAIで、人間は「セッションの開始・再開指示、ルールブック参照支援、重要事項の承認、編集方針の指示」を担うと本人が注記（要1 △）。</p>
+        <p class="src">一次情報：YouTube「【新CoC7版】AI探索者は博物館の悪夢を切り抜けるか？『埋葬代行』【AI KP×AI PL】」概要欄</p>
+      </article>
+
+      <article class="acard">
+        <h3>PICO LAB（2023年）<small>初期の典型例。「最初から小説化目的」の対照例</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg ok">1 ○</span><span class="bdg no">2 ×</span><span class="bdg no">3 ×</span><span class="bdg ok">4 ○</span></div>
+        <p>本人の動機：「TRPGのプレイ記録を小説にするリプレイという文化があるそうです。先日ChatGPTがTRPGのGMを演じられるということを知りましたので、<b>TRPGのプレイから小説を作るまでの一連の作業をChatGPTにやらせてみようと思い立ちました</b>」。手順は、ChatGPTに（1）GMを演じさせてクリアまでプレイ →（2）編集者を演じさせて設定整理 →（3）小説家を演じさせて短編小説化＋英訳。成果物『猫と終末のチュール』（日英）がnoteで公開され、全対話記録も添付されています。</p>
+        <p class="diff"><b>相違点：</b>要1・4は満たすが、単発の実験的プレイで当初から小説生成がゴール（要2 ×・要3 ×）。ただし「AI GMで遊ぶ→AIと共創で小説化」という工程自体は2023年の時点で既に日本で実演されていたことを示す重要事例です。</p>
+        <p class="src">一次情報：note「ChatGPTに、GMや編集者などを演じさせて、日本語と英語で小説を書いてもらった話」— note.com/picolab</p>
+      </article>
+
+      <article class="acard">
+        <h3>その他の日本の近接例</h3>
+        <ul>
+          <li><b>仁ノ世理桜「AIとTRPGをやってみたログ」（note）：</b>プロGMを自称する筆者が「配信用に考えた企画」としてAI（GPT-5.3）をGMに遊び、全ログと配信動画を公開。要1・4は満たすが企画先行（要2 ×寄り）。</li>
+          <li><b>AI TRPG リプレイ集／水;雨（カクヨム）：</b>NotebookLM等を用いたマルチバース構築と称する連載。検索結果で存在は確認したが、プレイ過程と作品化過程の一次説明を十分に読み取れず、判定保留とします。</li>
+        </ul>
+        <p class="src">一次情報：note「AIとTRPGをやってみたログ」— note.com/rioriotrpg</p>
+      </article>
+    </div>
+
+    <h3 style="font-family:'Noto Serif JP',serif;margin:30px 0 4px">海外の事例 — 詳しく</h3>
+    <div class="ai-cards">
+      <article class="acard">
+        <h3>Shadows &amp; Dragons（英語圏）<small>海外で最も完全一致に近い — 実セッションを再話した動画</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg ok">1 ○</span><span class="bdg part">2 △</span><span class="bdg part">3 △</span><span class="bdg ok">4 ○</span></div>
+        <p>ブラウザで遊ぶソロTRPG。公式の定義は「a solo old-school sandbox TTRPG you play in your browser. You tell it what your party does, and an AI Game Master runs the scene: it describes the world, rolls the dice, makes the calls」。開発動機として「I played many systems over the years, and when I moved to solo play, what I missed most was the heart of the hobby: you say what your character does, and someone tells you what happens」と本人が書いています。記録・ダイス・所持品はコード側が管理し、AIの記憶問題を分担する設計も明記されています。</p>
+        <p>公式サイトには「<b>Stories: sessions retold as short tales, with art</b>」「Let's Play: a campaign played live, with commentary」の2系統の動画導線があります。具体例「A Silver Cup, a Hunted Friend, and a Promise」の概要欄には「<b>A tavern storyteller retells a real solo session</b> of Shadows &amp; Dragons, an old-school sandbox TTRPG run by an AI Game Master. Nothing was scripted」「On screen, each beat shows what the player actually typed and how the game answered: the real rolls and lines from the session」「<b>Narration voice and illustrations are AI-generated from the session's transcript</b>」とあり、実セッション→語り直し＋AI音声・挿絵という、要4の明確な実例です。一方「The Road to the Mud Caverns, Ep. 2」は「a real, unedited session… Everything on screen is the real game」で、再構成ではなく無編集セッション公開（要4 △側）。</p>
+        <p class="diff"><b>相違点：</b>「Stories」の1本は、少なくとも「ある実セッションが選び出され、再話に値するものとして扱われた」ことは言えます。しかしそのセッションが日常的に遊ばれた多数のセッションの母集団から選ばれたのか、開発者自身のデモプレイなのかは一次情報では確認できなかった（要3 △、要2 ？に近い）。また公開主体はゲームの開発／運営側であり、一般プレイヤーが自分の日常プレイから作品を生んだ事例とは性格が異なる可能性があります。</p>
+        <p class="src">一次情報：公式サイト shadowsanddragons.com ／ itch.ioページ ／ YouTube「A Silver Cup, a Hunted Friend, and a Promise」「The Road to the Mud Caverns, Ep. 2」</p>
+      </article>
+
+      <article class="acard">
+        <h3>Coté（Michael Coté）「AI DnD」<small>「数か月、楽しみで遊ぶ」は満たすが作品化が違う</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg ok">1 ○</span><span class="bdg ok">2 ○寄り</span><span class="bdg no">3 ×</span><span class="bdg part">4 △</span></div>
+        <p>動機を「I do this because <b>(1) it's fun, and, (2) it's a good way to understand what generative AIs can actually do</b>」と明言。「<b>I've re-written my prompt after a few months of playing</b>」と数か月にわたる継続プレイが分かります。プロンプトは「The user (me!) is your sole player」とソロ専用に設計されています（本人のサイト、2024年4月9日公開）。</p>
+        <p class="diff"><b>相違点：</b>公開物は、遊び方を解説するYouTube動画と「<b>the full third session playback</b>（第3セッションの全再生）」であり、セッションそのものの公開であって、選び抜いた体験を独立した小説・マンガ等に再構成したものではない（要4 △、要3 ×）。</p>
+        <p class="src">一次情報：cote.io「AI DnD: How to Play Solo Dungeons &amp; Dragons with ChatGPT」（2024年4月9日）</p>
+      </article>
+
+      <article class="acard">
+        <h3>Power Score「The A.I. Campaign」（ブログ連載）<small>1〜20レベル実験として開始</small></h3>
+        <div class="badges" style="margin:8px 0"><span class="bdg ok">1 ○</span><span class="bdg part">2 △</span><span class="bdg no">3 ×</span><span class="bdg part">4 △</span></div>
+        <p>発端は「I got to wondering <b>if an A.I. can run a D&amp;D campaign for you, solo, from levels 1 to 20</b>」。ChatGPTと世界設定（Deck of Many Thingsで召喚された赤ん坊騎士が主人公等）を何時間もかけて構築し、Krea AIの挿絵付きでセッションをブログ連載する形式です（2025年11月）。同記事にはAIの記憶問題（「I have to tell it to save and remember whatever we just did」）への率直な言及があり、長期キャンペーン運営の実態資料としても有用です。</p>
+        <p class="diff"><b>相違点：</b>本人自身が「even if the AI can't really run a campaign, <b>it would be an interesting experiment</b>」と実験として位置づけており（要2 △）、公開物はブログ上のアクチュアルプレイ連載そのもので、要3の選抜や要4の「独立作品への再構成」は確認できない。</p>
+        <p class="src">一次情報：ブログ「Power Score: The A.I. Campaign Session Zero」（2025年11月）</p>
+      </article>
+
+      <article class="acard">
+        <h3>「遊ぶだけ」で終わっている海外の長期プレイ<small>要4欠如の例 — 日常的に遊ぶ一般プレイヤー自体は存在する</small></h3>
+        <ul>
+          <li><b>The Escapist「Playing D&amp;D Alone With AI as My DM」：</b>記者がChatGPTをDMにソロで遊んだ体験記。作品化なし。</li>
+          <li><b>YouTube「Tech Time - 10 Things I Learned Using ChatGPT as My D&amp;D Dungeon Master」：</b>「After using AI to run a long-term Dungeons &amp; Dragons campaign」と長期キャンペーンの知見を動画化しているが、内容はセッションの作品化ではなく教訓の解説。</li>
+          <li><b>FacebookのD&amp;Dグループ投稿（2026年3月6日）：</b>「ChatGPT Plusが回すソロキャンペーンを2か月遊んでいる」という一般プレイヤーの報告も見られた。この層——日常的にAI GMで遊ぶ一般プレイヤー自体は確実に存在する——が、そこから作品を生む段階まで進んだ例は今回確認できなかった。</li>
+        </ul>
+        <p class="src">出典：The Escapist ／ YouTube（Tech Time）／ Facebook D&amp;Dグループ投稿（2026年3月6日）</p>
+      </article>
+    </div>
+
+    <h3 style="font-family:'Noto Serif JP',serif;margin:30px 0 4px">区別すべき対象 — 似ているが対象外</h3>
+    <p style="color:var(--muted);font-size:.9rem;margin:0">以下は近接しますが、今回の定義では対象外です。いずれも一次ページでその性格を確認しました。</p>
+    <div class="dist">
+      <div class="ditem"><h4>人間同士／人間GMのセッション記録をAIで整形・作品化</h4><p>実例：Campaignia（「We don't touch the actual session at all」「Campaignia doesn't invent your campaign. It retells the one your table actually played」）／ Alex Lockhart「Adventures at the Gaming Table」（家族の人間DMセッション録音→文字起こし→ChatGPT画像生成でコミック化）。<b>何が違うか：</b>GMがAIではない。要4の「再構成技術」だけが共通します。</p></div>
+      <div class="ditem"><h4>小説 → AI GMで遊ぶ（逆方向）</h4><p>実例：Oracle RPG「Building the holodeck: How to turn novels into RPGs with AI」／ Marandia（自著小説の世界をAI GMで遊ぶ）。<b>何が違うか：</b>作品が先にあり、プレイが後。今回の方向と逆です。</p></div>
+      <div class="ditem"><h4>AI GMツールの提供だけ（プレイの作品化なし）</h4><p>実例：Loreon解説記事、BunCho Play、AIのべりすとのリプレイ風生成、Basunat『Solo RPG Revolution: Using AI as Your Game Master』（ガイドブック）等。<b>何が違うか：</b>要1の環境は提供するが、特定プレイヤーの体験の作品化事例ではありません。</p></div>
+      <div class="ditem"><h4>TRPG風のAI生成小説（実プレイなし）</h4><p>実例：カクヨム等の「リプレイ風小説であり、実際のセッションとは関係ありません」と断る作品群（例：DX3rdリプレイ『World End Juvenile』の断り書き）。<b>何が違うか：</b>要1を満たしません。本章の事例はすべて「実際にプレイした」と本人が明言するものに限りました。</p></div>
+    </div>
+    <p style="font-size:.9rem;margin-top:12px">なお、海外では「セッション記録→小説／グラフィックノベル化」を支援するサービス（Campaignia等）が既に商用化しており、要4の工程の敷居は下がっています。にもかかわらず「GM側がAIのソロプレイ」×「そのサービスで作品化」という組み合わせの公表事例は、今回の調査では確認できませんでした。</p>
+
+    <h3 style="font-family:'Noto Serif JP',serif;margin:30px 0 4px">一次発言から見える方法論・共通課題</h3>
+    <div class="modern">
+      <div class="mitem"><h3>「小説化」はセッション末尾の定型指示になりつつある</h3><p>空手家パパ「『小説にして！』って言うだけ」、アルフレッド「ここまでをお約束の小説にして」。いずれもChatGPT自身が再構成を担う点で、要4の「AIとの共創」に合致します。</p></div>
+      <div class="mitem"><h3>記憶／継続性が最大の壁</h3><p>Power Score（保存を毎回指示しなければならない）、アルフレッド（呼び名の混同をあえて残す）、Coté（数か月かけてプロンプトを書き直し、要約・ファイルで補う）、Shadows &amp; Dragons（記録をコード側に分離）——日・海外で同じ課題と工夫が報告されています。これは要2「日常的・継続的プレイ」が技術的に難しい理由でもあります。</p></div>
+      <div class="mitem"><h3>失敗を残す編集倫理</h3><p>濱多ナイ「成功した部分も、うまくいかなかった部分も、そのまま残した」、アルフレッド「警句も込めてそのまま」——日本のリプレイ文化の「ありのまま残す」規範がAI GMリプレイにも継承されており、「魅力的な体験だけを選ぶ」（要3）とは異なる価値観が主流であることがうかがえます。これが要3の事例が見つかりにくい文化的背景の一つと考えられます（これは調査者の解釈であり、実践者の明言ではありません）。</p></div>
+    </div>
+
+    <div class="caveat" style="margin-top:22px">
+      <h2>確認できなかったこと（第2部）</h2>
+      <ul>
+        <li>4要素すべてを満たす事例の有無を「存在しない」と断言はできません。本調査はウェブ上の公表情報（主にnote／カクヨム／ブログ／YouTube／公式サイト）の検索に基づくもので、非公開の日常プレイや、検索に掛からないSNS上の実践は捕捉できません。</li>
+        <li>@nikumoto、AIGMについては、作品化の動機（要2）と選抜過程（要3）を語る本人インタビュー／あとがき等の一次情報に当たらなかったため「？」としました。作品の規模と継続性だけから動機を推測することはしていません。</li>
+        <li>空手家パパのリプレイ集（第0話〜第14話＋エピローグ）が複数セッションから構成されるのか単一セッションの分割連載なのかは、リンク先本文まで精査しておらず確認できなかった。</li>
+        <li>Shadows &amp; Dragons「Stories」の元セッションのプレイヤーが開発者本人かどうか、そのセッションが日常プレイの中から選ばれたのかどうかは確認できなかった。</li>
+        <li>商業出版（紙の書籍・商業マンガ・Steam等での有料ゲーム）まで到達した「AI GMソロプレイ由来」作品は、日・海外とも今回の調査では確認できなかった。確認できた公開形態は、Web小説（カクヨム／note／TALES）、ブログ連載、YouTube動画が中心です。</li>
+        <li>各事例のアクセス日はすべて2026年12月8日。カクヨムの作品情報（話数・文字数・更新日）は同日時点の表示です。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 注意 -->
+  <section class="blk">
+    <div class="caveat">
+      <h2>混同しやすいもの・未確認のもの</h2>
+      <ul>
+        <li><b>『ゴブリンスレイヤー』はセッション由来ではありません。</b>TRPG的な作風で知られますが、源流は蝸牛くもが掲示板に投稿したAA（アスキーアート）作品「やる夫スレ」であり、実際のプレイ記録ではありません（マンガペディア）。</li>
+        <li><b>『Guardians of the Flame』（Joel Rosenberg）も同様</b>で、「大学生ゲーマーが自分たちのゲーム世界に転移する」という設定の小説であり、作者のセッションの翻案ではないため除外しました。</li>
+        <li><b>Steven Brust『Dragaera（Jhereg）』シリーズ</b>：D&amp;DキャンペーンのPCが登場人物の原型という説は広く語られますが、確認できたのはフォーラム上の伝聞のみで、一次出典による裏付けが取れなかったため「有力な伝承だが未確認」として扱います。</li>
+        <li><b>Greyhawk</b>：Gary Gygaxのホームキャンペーン（Castle Greyhawk）がD&amp;D設定として製品化された経緯自体は著名ですが、今回の調査では引用に足る安定した出典URLを確保できなかったため一覧からは外しました（事実関係自体を否定するものではありません）。</li>
+        <li>各事例は「世界観・キャラクターの出自がセッションにある」ものと「プレイ内容そのものの翻案」で濃淡が異なります。各カードでその区別を明記しました（特に Vox Machina Origins と Iron Empires）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 出典 -->
+  <div class="sources">
+    <h2>出典一覧</h2>
+    <p style="color:var(--muted);font-size:.9rem;margin:0">すべて2026年12月8日に web index 経由で確認。</p>
+
+    <h3>小説</h3>
+    <ul>
+      <li>ロードス島戦記 - Wikipedia：<a href="https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%BC%E3%83%89%E3%82%B9%E5%B3%B6%E6%88%A6%E8%A8%98">ja.wikipedia.org/wiki/ロードス島戦記</a></li>
+      <li>クリスタニア - Wikipedia：<a href="https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AA%E3%82%B9%E3%82%BF%E3%83%8B%E3%82%A2">ja.wikipedia.org/wiki/クリスタニア</a></li>
+      <li>Dragonlance - Wikipedia：<a href="https://en.wikipedia.org/wiki/Dragonlance">en.wikipedia.org/wiki/Dragonlance</a></li>
+      <li>40 Years Ago: Dragonlance Catches Fire - Saturday Evening Post：<a href="https://www.saturdayeveningpost.com/2024/11/40-years-ago-dragonlance-catches-fire/">saturdayeveningpost.com</a></li>
+      <li>Malazan Book of the Fallen - Wikipedia：<a href="https://en.wikipedia.org/wiki/malazan">en.wikipedia.org/wiki/malazan</a></li>
+      <li>The Expanse, once a homebrew tabletop RPG, is going legit - Polygon：<a href="https://www.polygon.com/2018/8/7/17660410/the-expanse-tabletop-rpg-kickstarter-green-ronin?ref=thecompanion.app">polygon.com</a></li>
+      <li>Turning a Sci-Fi Series into a TV Epic: Q&amp;A with 'The Expanse' Authors - Space.com：<a href="https://www.space.com/31435-scifi-series-tv-epic-expanse-interview.html">space.com</a></li>
+      <li>The Riftwar Cycle - Wikipedia：<a href="https://en.wikipedia.org/wiki/Riftwar">en.wikipedia.org/wiki/Riftwar</a></li>
+      <li>A Conversation With Raymond Feist - Writers Write：<a href="https://www.writerswrite.com/journal/raymond-feist-3001">writerswrite.com</a></li>
+      <li>Wild Cards - Wikipedia：<a href="https://en.wikipedia.org/wiki/Wild_Cards">en.wikipedia.org/wiki/Wild_Cards</a></li>
+    </ul>
+
+    <h3>ゲーム</h3>
+    <ul>
+      <li>ソード・ワールドRPG - Wikipedia：<a href="https://ja.wikipedia.org/wiki/%E3%82%BD%E3%83%BC%E3%83%89%E3%83%BB%E3%83%AF%E3%83%BC%E3%83%AB%E3%83%89RPG">ja.wikipedia.org/wiki/ソード・ワールドRPG</a></li>
+      <li>セブン＝フォートレス - Wikipedia：<a href="http://ja.wikipedia.org/wiki/セブン＝フォートレス">ja.wikipedia.org/wiki/セブン＝フォートレス</a></li>
+      <li>紅き月の巫女（ナイトウィザード） - Wikipedia：<a href="http://ja.wikipedia.org/wiki/紅き月の巫女">ja.wikipedia.org/wiki/紅き月の巫女</a></li>
+      <li>Dungeons &amp; Dragons campaign settings（Forgotten Realms項） - Wikipedia：<a href="https://en.wikipedia.org/wiki/Dungeons_%26_Dragons_campaign_settings">en.wikipedia.org/wiki/Dungeons_%26_Dragons_campaign_settings</a></li>
+      <li>Forgotten Realms - Lantern Hall：<a href="https://www.lanternhall.org/works/forgotten-realms/">lanternhall.org</a></li>
+      <li>Betrayal at Krondor - Wikipedia：<a href="https://en.wikipedia.org/wiki/Betrayal_at_Krondor">en.wikipedia.org/wiki/Betrayal_at_Krondor</a></li>
+      <li>A guide to all the sourcebooks for Critical Role's world of Exandria - Blizzard Watch：<a href="https://blizzardwatch.com/2022/03/21/critical-role-exandria-sourcebooks/">blizzardwatch.com</a></li>
+      <li>Acquisitions Incorporated: From podcast to canon Dungeons &amp; Dragons book - SYFY：<a href="https://www.syfy.com/syfy-wire/how-a-podcast-became-an-official-canon-dungeons-dragons-book">syfy.com</a></li>
+      <li>Acquisitions Incorporated - Wikipedia：<a href="https://en.wikipedia.org/wiki/Acquisitions_Incorporated">en.wikipedia.org/wiki/Acquisitions_Incorporated</a></li>
+    </ul>
+
+    <h3>マンガ／グラフィックノベル</h3>
+    <ul>
+      <li>How THE ADVENTURE ZONE Went From D&amp;D Podcast Sensation to Graphic Novel - Nerdist：<a href="https://nerdist.com/article/how-the-adventure-zone-went-from-dd-podcast-sensation-to-graphic-novel/">nerdist.com</a></li>
+      <li>Critical Role Comics Reading Order - Comic Book Treasury：<a href="https://www.comicbooktreasury.com/critical-role-comics-reading-order/">comicbooktreasury.com</a></li>
+      <li>Introducing Forged Lord Comics（Moeller本人サイト）：<a href="http://www.moellerillustrations.com/iron-empires/666/666">moellerillustrations.com</a></li>
+      <li>Iron Empires - Wikipedia：<a href="https://en.wikipedia.org/wiki/Iron_Empires">en.wikipedia.org/wiki/Iron_Empires</a></li>
+    </ul>
+
+    <h3>個人・同人・現代</h3>
+    <ul>
+      <li>カクヨム「TRPGリプレイ」タグ一覧：<a href="https://kakuyomu.jp/tags/%EF%BC%B4%EF%BC%B2%EF%BC%B0%EF%BC%A7%E3%83%AA%E3%83%97%E3%83%AC%E3%82%A4">kakuyomu.jp/tags/TRPGリプレイ</a></li>
+      <li>SW2.5 リレーキャンペーン リプレイ「捨て子同盟」（紅詩句） - カクヨム：<a href="https://kakuyomu.jp/works/16816927861162545695">kakuyomu.jp/works/16816927861162545695</a></li>
+      <li>note ハッシュタグ「njrpg2リプレイ」：<a href="https://note.com/hashtag/njrpg2リプレイ/rss">note.com/hashtag/njrpg2リプレイ</a></li>
+      <li>のびのびTRPG リプレイ1 - とらのあな：<a href="https://ecs.toranoana.jp/tora/ec/item/040030803780/">ecs.toranoana.jp</a></li>
+      <li>合同誌ができるまで（TRPG同人誌制作記） - note：<a href="https://note.com/syakaijinto_/n/nef45a847a024">note.com/syakaijinto_</a></li>
+      <li>狂気山脈 ネイキッド・ピーク原作者インタビュー - GIGAZINE：<a href="https://gigazine.net/news/20230513-naked-peak-climb-the-mountaion-of-madness-machiasobi26/">gigazine.net</a></li>
+      <li>クトゥルフ神話とは（狂気山脈の展開） - KAI-YOU：<a href="https://kai-you.net/word/%E3%82%AF%E3%83%88%E3%82%A5%E3%83%AB%E3%83%95%E7%A5%9E%E8%A9%B1">kai-you.net</a></li>
+      <li>ゴブリンスレイヤー（除外根拠） - マンガペディア：<a href="https://mangapedia.com/%E3%82%B4%E3%83%96%E3%83%AA%E3%83%B3%E3%82%B9%E3%83%AC%E3%82%A4%E3%83%A4%E3%83%BC-lbc6w0ihw">mangapedia.com</a></li>
+    </ul>
+
+    <h3>第2部 ・ 生成AI時代（日本）— 一次情報中心</h3>
+    <ul>
+      <li>空手家パパ「読書するように、物語を遊ぶ。ノベライティンという冒険」note（2026-11-08）：<a href="https://note.com/gentle_curlew322/n/n55b43dd73db5">note.com/gentle_curlew322/n/n55b43dd73db5</a></li>
+      <li>空手家パパ「空手家パパの小説と秘密のアプリ」note（2026-09-20）：<a href="https://note.com/gentle_curlew322/n/n4e46d54e3fb2">note.com/gentle_curlew322/n/n4e46d54e3fb2</a></li>
+      <li>@nikumoto『悪役令嬢は冒険者になりました』カクヨム（verified live）：<a href="https://kakuyomu.jp/works/2912051606019401901">kakuyomu.jp/works/2912051606019401901</a> ／ユーザーページ：<a href="https://kakuyomu.jp/users/nikumoto">kakuyomu.jp/users/nikumoto</a></li>
+      <li>アルフレッド「サイバーパンク ネットハウンド(クラウズ編)『観測者たちの階層』」note（2025-07-04）：<a href="https://note.com/game_system_alex/n/nde9dbf9237a6">note.com/game_system_alex/n/nde9dbf9237a6</a> ／はてな版：<a href="https://alfred.hatenablog.com/entry/2025/06/11/182221">alfred.hatenablog.com</a></li>
+      <li>AIGM『機械仕掛けのジョン・タイターは、黒い雪降る未来の夢を見るか』カクヨム：<a href="https://kakuyomu.jp/works/11054822663687359558">kakuyomu.jp/works/11054822663687359558</a></li>
+      <li>濱多ナイ『AI同士でクトゥルフ神話TRPGを遊ばせてみた。』カクヨム：<a href="https://kakuyomu.jp/works/11054822666279483118">kakuyomu.jp/works/11054822666279483118</a></li>
+      <li>PROJECT INFINITE SESSION『埋葬代行』YouTube概要欄：<a href="https://www.youtube.com/watch?v=4cTJYNabA6w">youtube.com/watch?v=4cTJYNabA6w</a></li>
+      <li>PICO LAB「ChatGPTに、GMや編集者などを演じさせて、日本語と英語で小説を書いてもらった話」note：<a href="https://note.com/picolab/n/n47382c96a2b9">note.com/picolab/n/n47382c96a2b9</a></li>
+      <li>仁ノ世理桜「AIとTRPGをやってみたログ」note：<a href="https://note.com/rioriotrpg/n/ne71b354aa115">note.com/rioriotrpg/n/ne71b354aa115</a></li>
+    </ul>
+
+    <h3>第2部 ・ 生成AI時代（海外）— 一次情報中心</h3>
+    <ul>
+      <li>Shadows &amp; Dragons 公式サイト：<a href="https://shadowsanddragons.com/">shadowsanddragons.com</a> ／itch.io：<a href="https://staslos.itch.io/shadows-and-dragons">staslos.itch.io/shadows-and-dragons</a></li>
+      <li>Shadows &amp; Dragons「A Silver Cup, a Hunted Friend, and a Promise」YouTube：<a href="https://www.youtube.com/watch?v=Er9JMtwE8K8">youtube.com/watch?v=Er9JMtwE8K8</a> ／「The Road to the Mud Caverns, Ep. 2」：<a href="https://www.youtube.com/watch?v=OEmb23eRgfg">youtube.com/watch?v=OEmb23eRgfg</a></li>
+      <li>Coté「AI DnD: How to Play Solo Dungeons &amp; Dragons with ChatGPT」（2024-04-09）：<a href="https://cote.io/2024/04/09/how-to-use.html">cote.io/2024/04/09/how-to-use.html</a></li>
+      <li>Power Score「The A.I. Campaign Session Zero」（2025-11）：<a href="https://thecampaign20xx.blogspot.com/2025/11/the-ai-campaign-session-zero.html">thecampaign20xx.blogspot.com</a></li>
+      <li>The Escapist「Playing D&amp;D Alone With AI as My DM」：<a href="https://www.escapistmagazine.com/news-chatgpt-dnd-solo-dungeon-master/">escapistmagazine.com</a></li>
+      <li>Campaignia（区別対象）：<a href="https://www.chroniclemygame.com/">chroniclemygame.com</a></li>
+      <li>Alex Lockhart「Introducing: Adventures at the Gaming Table」（区別対象）：<a href="https://www.alexlockhart.me/2026/11/introducing-adventures-at-gaming-table.html">alexlockhart.me</a></li>
+      <li>Oracle RPG「Building the holodeck」（区別対象・逆方向）：<a href="https://oracle-rpg.com/2025/07/building-the-holodeck-turn-novels-into-rpgs-with-ai/">oracle-rpg.com</a></li>
+    </ul>
+  </div>
+
+  <footer>調査：2026年12月8日。第1部は web index による出典確認（原則として2つ以上の独立した出典、または一次情報に近い出典で裏付けが取れた事例を「事実」として掲載し、伝聞レベルのものは分離）。第2部は日本語・英語のウェブ検索で候補を拾い、主要候補は実践者本人の note／ブログ／公式サイト／YouTube概要欄等の一次ページを直接確認（@nikumoto は作品ページをライブ確認）。確認できないことは「確認できなかった」と明記しています。</footer>
+</div>
+
+<script>
+(function(){
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.fbtn'));
+  var input = document.getElementById('q');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var note = document.getElementById('countNote');
+  var noResult = document.getElementById('noResult');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('[data-section]'));
+  var active = 'all';
+  function apply(){
+    var q = (input.value || '').trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function(c){
+      var catOk = active === 'all' || (c.getAttribute('data-cat') || '').split(' ').indexOf(active) !== -1;
+      var text = (c.textContent + ' ' + (c.getAttribute('data-search') || '')).toLowerCase();
+      var qOk = !q || text.indexOf(q) !== -1;
+      var vis = catOk && qOk;
+      c.hidden = !vis;
+      if (vis) shown++;
+    });
+    sections.forEach(function(s){
+      var any = Array.prototype.some.call(s.querySelectorAll('.card'), function(c){ return !c.hidden; });
+      s.style.display = any ? '' : 'none';
+    });
+    note.textContent = '全' + cards.length + '件中 ' + shown + '件を表示中';
+    noResult.style.display = shown === 0 ? 'block' : 'none';
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      btns.forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true');
+      active = b.getAttribute('data-filter');
+      apply();
+    });
+  });
+  input.addEventListener('input', apply);
+  apply();
+})();
+</script>
+</body>
+</html>
